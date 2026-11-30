@@ -103,11 +103,11 @@
       ${staleNotice()}
       <div class="cards">
         ${navcard("live", "Il Live", "Manifesto, creazione del PG, costumi e contatti.")}
-        ${navcard("regolamento", "Regolamento", "Regolamento generico e codex di fazione da scaricare.")}
         ${navcard("ambientazione", "Ambientazione", "Ciurma corsara, Astartes, Mechanicus, Aeldari, Filibuztieri.")}
-        ${navcard("voci", "Voci", "Le trasmissioni pubblicate, atto per atto.")}
-        ${navcard("simboli", "Simboli", "Lo stendardo e il simbolo della casata Vortent.")}
+        ${navcard("regolamento", "Regolamento", "Regolamento generico e codex di fazione da scaricare.")}
         ${navcard("abilita", "Abilità", "L'albero delle abilità di ogni fazione, grado per grado.")}
+        ${navcard("simboli", "Simboli", "Lo stendardo e il simbolo della casata Vortent.")}
+        ${navcard("voci", "Voci", "Le trasmissioni pubblicate, atto per atto.")}
       </div>
     </div></section>
 
