@@ -29,7 +29,7 @@
     const { S, C } = data, $ = (i) => box.querySelector("#cr-" + i);
     const cost = (l) => l.reduce((a, i) => a + S[i].p, 0);
     const dot = (id) => `<i class="cr-dot" style="background:var(--r${S[id].g})"></i>`;
-    let open = C.findIndex((c) => c.n === "Medico"), sel = C[open].core[0];
+    let open = -1, sel = null; // tutte chiuse all'apertura
     box.classList.add("cr");
     box.innerHTML = `<h2>La campagna</h2>
       <div class="cr-ctl">
