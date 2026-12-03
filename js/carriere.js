@@ -117,7 +117,7 @@
     const box = container.querySelector("#cr-box");
     try {
       const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); };
-      const [data, ab] = await Promise.all([get("data/carriere.json?v=1"), get("data/abilita.json?v=1")]);
+      const [data, ab] = await Promise.all([get("data/carriere.json?v=2"), get("data/abilita.json?v=1")]);
       const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--top-h", t.offsetHeight + "px");
       if (box.isConnected) render(box, data, ab);
     } catch (e) { console.error(e); box.innerHTML = '<div class="loading">Impossibile caricare le carriere. Riprova più tardi.</div>'; }
