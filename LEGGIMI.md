@@ -10,6 +10,7 @@ Sito statico (HTML/CSS/JS, nessuna build). Si pubblica così com'è su GitHub Pa
 - **Voci**: una scheda per atto (Atto Zero, Uno, Due… scoperti in automatico), con ricerca nel testo e filtro Ciurma/Astartes/Generica; ogni voce si legge in pagina, in stile manuale.
 - **Simboli**: stendardo e simbolo della casata Vortent.
 - **Abilità**: l'albero delle abilità navigabile (stesso funzionamento della cartella `abilita`, con la grafica del sito). Una scheda per fazione (`#/abilita/ciurma`, `#/abilita/guardia`, …), colonne per grado, linee dei prerequisiti, dettaglio su pagina di manuale. I dati sono in `data/abilita.json`: è lo stesso `data.json` della cartella `abilita`. Quando escono nuovi Codex, rigenera quel file e copialo qui. Non viene letto da Drive, perché le abilità vanno estratte dai PDF.
+- **Carriere**: costo in PX e tappe di ogni carriera (`#/carriere`). I percorsi sono in `data/carriere.json`, generato da `carriere/genera_carriere.py`; le descrizioni vengono da `data/abilita.json`.
 
 ## Contenuti dinamici da Google Drive
 Il sito legge direttamente la cartella Drive: quando caricate una nuova voce in "Voci Atto due", o create "Voci Atto Tre", compare sul sito senza ripubblicarlo (cache di 10 minuti nel browser).

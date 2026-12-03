@@ -19,6 +19,7 @@
     ambientazione: '<svg class="ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="7" ry="17"/><path d="M7 24h34M10 15h28M10 33h28"/></svg>',
     voci: '<svg class="ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M24 30v12M16 42h16"/><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 20a13 13 0 0 0 26 0"/></svg>',
     abilita: '<svg class="ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="18" y="4" width="12" height="9"/><rect x="4" y="35" width="12" height="9"/><rect x="18" y="35" width="12" height="9"/><rect x="32" y="35" width="12" height="9"/><path d="M24 13v11M10 35V24h28v11M24 24v11"/></svg>',
+    carriere: '<svg class="ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 42h9V31h9V20h9V9h9"/><path d="M36 4l6 5-6 5"/></svg>',
     simboli: '<svg class="ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M24 4l5 15h15l-12 9 5 16-13-10-13 10 5-16L4 19h15Z"/></svg>'
   };
 
@@ -106,6 +107,7 @@
         ${navcard("ambientazione", "Ambientazione", "Ciurma corsara, Astartes, Mechanicus, Aeldari, Filibuztieri.")}
         ${navcard("regolamento", "Regolamento", "Regolamento generico e codex di fazione da scaricare.")}
         ${navcard("abilita", "Abilità", "L'albero delle abilità di ogni fazione, grado per grado.")}
+        ${navcard("carriere", "Carriere", "Quanti PX costa ogni carriera e quando si completa.")}
         ${navcard("simboli", "Simboli", "Lo stendardo e il simbolo della casata Vortent.")}
         ${navcard("voci", "Voci", "Le trasmissioni pubblicate, atto per atto.")}
       </div>
@@ -342,7 +344,7 @@
       footer();
     }
     const [p0, p1, p2] = parts;
-    const titles = { live: "Il Live", regolamento: "Regolamento", ambientazione: "Ambientazione", voci: "Voci", voce: "Voce", simboli: "Simboli", abilita: "Albero delle abilità" };
+    const titles = { live: "Il Live", regolamento: "Regolamento", ambientazione: "Ambientazione", voci: "Voci", voce: "Voce", simboli: "Simboli", abilita: "Albero delle abilità", carriere: "Carriere" };
     // cambiare fazione nell'albero non deve riportare la pagina in cima
     const sameSkills = p0 === "abilita" && main.querySelector(".skills");
     if (sameSkills) { await F43KAbilita.mount(main, p1, true); return; }
@@ -353,6 +355,7 @@
     else if (p0 === "voci") voci(p1);
     else if (p0 === "voce") await voce(p1, p2);
     else if (p0 === "simboli") simboli();
+    else if (p0 === "carriere") { setActive("carriere"); await F43KCarriere.mount(main); }
     else if (p0 === "abilita") { setActive("abilita"); await F43KAbilita.mount(main, p1); return; }
     else home();
     window.scrollTo(0, 0);
