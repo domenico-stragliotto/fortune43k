@@ -21,9 +21,11 @@
   const GN = ["Grado 1 (Mozzo, Scout, Novizio, Iniziato)", "Grado 2 (Marinaio, Confratello…)", "Grado 3 (Mastro Marinaio, Veterano…)", "Grado 4 (Corsaro, Veterano di Compagnia…)"];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = (x) => String(x).replace(".", ",");
+  const TYPE = { "Ciurma e Servitori": "ciurma", "Adeptus Mechanicus": "admech", "Aeldari": "aeldari", "Filibuztieri": "filibuztieri", "Guardia del Corvo": "guardia" };
   const LIVES = 12, START = 10;
 
-  function render(box, data) {
+  function render(box, data, ab) {
+    ab.forEach((s) => { if (data.S[s.id]) data.S[s.id].d = s.d; });
     const { S, C } = data, $ = (i) => box.querySelector("#cr-" + i);
     const cost = (l) => l.reduce((a, i) => a + S[i].p, 0);
     const dot = (id) => `<i class="cr-dot" style="background:var(--r${S[id].g})"></i>`;
@@ -41,7 +43,8 @@
       <div class="cr-ctl"><label for="cr-sort">Ordina per<select id="cr-sort"><option value="f">Fazione</option><option value="c">Costo</option></select></label></div>
       <div><div class="cr-hd"><span>Carriera</span><span>PX per grado</span><span class="n">Costo</span><span class="n">Finita al live</span><span class="n">PX liberi al live 12</span><span class="n">Costo esteso</span></div>
       <div id="cr-list"></div></div>
-      <p class="cr-small">Il costo copre le abilità centrali e i loro prerequisiti. Il costo esteso aggiunge il corredo: armature, punti ferita, Disciplina e abilità affini. Apri una carriera per leggere cosa fa ogni abilità e per comporre il tuo percorso.</p>`;
+      <p class="cr-small">Il costo copre le abilità centrali e i loro prerequisiti. Il costo esteso aggiunge il corredo: armature, punti ferita, Disciplina e abilità affini. Apri una carriera per leggere cosa fa ogni abilità e per comporre il tuo percorso.</p>
+      <div class="bd" id="cr-bd"></div>`;
 
     function opt() {
       const v = (i) => Math.max(1, Math.min(LIVES, +$(i).value || 1)), a = v("g1"), b = Math.max(a, v("g2"));
@@ -60,7 +63,7 @@
       return `<div class="cr-det"><div><table><tr><th>Abilità</th><th>Costo</th><th class="o">Totale speso</th><th>Dal live</th><th class="o">PX a quel live</th><th></th></tr>${l.map(({ id }) => {
         const s = S[id], e = r.when[id]; sum += s.p;
         return `<tr><td>${nameBtn(id, s.a ? ' <span class="cr-tag">con maestro</span>' : "")}</td><td class="k">${s.p}</td><td class="k o">${sum}</td><td class="k">${e || "oltre 12"}</td><td class="k o">${e ? fmt(START + (e - 1) * o.gain) : ""}</td><td><button class="cr-t" data-t="${id}" aria-label="Togli ${esc(s.n)}" title="Togli dal percorso">−</button></td></tr>`;
-      }).join("")}</table>${c.ext.length ? `<h3>Aggiungi al percorso</h3><div class="cr-add">${c.ext.map((id) => `<span>${nameBtn(id, ` ${S[id].p} PX`)}<button class="cr-t" data-t="${id}" aria-label="Aggiungi ${esc(S[id].n)}" title="Aggiungi al percorso">+</button></span>`).join("")}</div>` : ""}</div><aside class="cr-info" id="cr-info" aria-label="Cosa fa l'abilità"></aside></div>`;
+      }).join("")}</table>${c.ext.length ? `<h3>Aggiungi al percorso</h3><div class="cr-add">${c.ext.map((id) => `<span>${nameBtn(id, ` ${S[id].p} PX`)}<button class="cr-t" data-t="${id}" aria-label="Aggiungi ${esc(S[id].n)}" title="Aggiungi al percorso">+</button></span>`).join("")}</div>` : ""}<button class="cr-go" data-go="1">Apri nel builder</button></div><aside class="cr-info" id="cr-info" aria-label="Cosa fa l'abilità"></aside></div>`;
     }
     function draw() {
       const o = opt();
@@ -82,6 +85,7 @@
     list.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       const c = C[open], d = b.dataset;
+      if (d.go) { builder.open(TYPE[c.r], c.core); return; }
       if (d.i) {
         const i = +d.i; open = open === i ? -1 : i; sel = open < 0 ? null : C[i].core[0] || C[i].ext[0];
         draw(); const row = list.querySelector(`[data-i="${i}"]`); row.focus({ preventScroll: true });
@@ -100,22 +104,22 @@
     list.addEventListener("mouseover", peek);
     list.addEventListener("focusin", peek);
     list.addEventListener("mouseout", (e) => { const b = e.target.closest("[data-s]"); if (b && !b.contains(e.relatedTarget)) info(sel); });
-    ["gain", "g1", "g2", "g3", "sort"].forEach((i) => { $(i).onchange = draw; });
+    ["gain", "g1", "g2", "g3", "sort"].forEach((i) => { $(i).onchange = () => { draw(); builder.draw(); }; });
     draw();
+    const builder = F43KBuilder.render($("bd"), ab, { opt, simulate });
   }
 
   async function mount(container) {
     container.innerHTML = `<section class="section"><div class="wrap">
-      <div class="section-head"><h1 class="plaque">Carriere</h1><p>Quanti PX costa ogni carriera, quando si prendono le sue abilità e cosa fanno.</p></div>
+      <div class="section-head"><h1 class="plaque">Carriere</h1><p>Quanti PX costa ogni carriera, quando si prendono le sue abilità e cosa fanno. In fondo puoi progettare il tuo PG.</p></div>
       <div id="cr-box"><div class="loading"><span class="cog" aria-hidden="true"></span>Consultazione del registro…</div></div>
     </div></section>`;
     const box = container.querySelector("#cr-box");
     try {
       const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); };
       const [data, ab] = await Promise.all([get("data/carriere.json?v=1"), get("data/abilita.json?v=1")]);
-      ab.forEach((s) => { if (data.S[s.id]) data.S[s.id].d = s.d; });
       const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--top-h", t.offsetHeight + "px");
-      if (box.isConnected) render(box, data);
+      if (box.isConnected) render(box, data, ab);
     } catch (e) { console.error(e); box.innerHTML = '<div class="loading">Impossibile caricare le carriere. Riprova più tardi.</div>'; }
   }
   window.F43KCarriere = { mount, render };
