@@ -28,7 +28,6 @@
     if (s.id === "mercanti:tattiche e strategie iii") r = ["tattiche e strategie ii"];
     if (s.id === "admech:novizio tecnoprete") r = ["seguace dellomnissia"];
     if (crew && k === "colpo letale") r = ["uso avanzato armi ad una mano", "uso avanzato armi a due mani"];
-    if (crew && k === "reddito superiore iii") r = ["reddito superiore i"];
     if (crew && k.startsWith("atto di fede")) { r = ["fanatico del credo imperiale"]; a = 1; }
     if (s.f === "alchemicus" && !r.includes("alchimista i")) r = r.concat("alchimista i");
     r = [...new Set(r)];
@@ -52,6 +51,11 @@
         }
       }
       P[x.k] = x;
+    }
+    // tra due alternative ("A oppure B") resta solo quella dei codex del personaggio, se c'è
+    for (const x of Object.values(P)) if (x.o.length) {
+      const o = x.o.filter((k) => P[k]);
+      if (o.length && o.length < x.o.length) { if (o.length > 1) x.o = o; else { x.r = x.r.concat(o); x.o = []; } }
     }
     // prerequisiti che stanno fuori dai codex del personaggio: restano acquistabili, ma segnalati
     const own = (x) => x.f === t.f[0] || x.out;

@@ -34,7 +34,7 @@
 
   async function loadData() {
     if (DATA) return;
-    const r = await fetch("data/abilita.json?v=1");
+    const r = await fetch("data/abilita.json?v=2");
     if (!r.ok) throw new Error("abilita " + r.status);
     DATA = await r.json();
     DATA.forEach((s) => { BY[s.id] = s; s.r = s.r || []; s.x = s.x || []; });
